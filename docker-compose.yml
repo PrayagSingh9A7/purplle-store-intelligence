@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  store-intelligence:
+    build: .
+    container_name: store-intelligence
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/videos:/data/videos      # Mount your CCTV videos here
+      - ./data/events:/data/events      # Events output
+    environment:
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
